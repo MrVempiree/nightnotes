@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nightnotes"
+version = "0.1.0"
+description = "A full-stack notes web app — Python stdlib backend, SQLite, vanilla JS frontend."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Lavish Gangwar" }]
+dependencies = []
+
+[project.scripts]
+nightnotes = "nightnotes.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

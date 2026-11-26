@@ -1,0 +1,122 @@
+:root {
+  --bg: #0b0714;
+  --bg-2: #140b24;
+  --card: #1a1030;
+  --card-2: #221540;
+  --ink: #f3ecff;
+  --muted: #b8a8d9;
+  --accent: #b3122f;
+  --accent-2: #e0234a;
+  --violet: #7c4dff;
+  --line: #322257;
+  --danger: #ff6b81;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(124, 77, 255, 0.25), transparent 60%),
+    radial-gradient(700px 420px at -10% 110%, rgba(179, 18, 47, 0.18), transparent 55%),
+    linear-gradient(180deg, var(--bg-2), var(--bg));
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(11, 7, 20, 0.7);
+  backdrop-filter: blur(6px);
+  position: sticky;
+  top: 0;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-name { font-size: 1.3rem; font-weight: 700; letter-spacing: 0.04em; }
+.moon {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff6d8, #d9c37a 60%, #8a7433);
+  box-shadow: 0 0 18px rgba(217, 195, 122, 0.55);
+}
+.session { display: flex; align-items: center; gap: 12px; }
+.whoami { color: var(--muted); font-size: 0.95rem; }
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 28px 20px 48px; }
+.center { text-align: center; }
+.muted { color: var(--muted); }
+.hidden { display: none !important; }
+.error { color: var(--danger); min-height: 1.2em; margin: 6px 0; font-size: 0.92rem; }
+
+.card {
+  background: linear-gradient(180deg, var(--card-2), var(--card));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+.auth-card { max-width: 430px; margin: 6vh auto 0; }
+.auth-card h1 { margin: 0 0 4px; font-size: 1.7rem; }
+
+.tabs { display: flex; gap: 8px; margin: 18px 0 14px; }
+.tab {
+  flex: 1; padding: 9px; border-radius: 9px; cursor: pointer;
+  background: transparent; color: var(--muted);
+  border: 1px solid var(--line); font: inherit;
+}
+.tab.active { background: var(--violet); color: #fff; border-color: var(--violet); }
+
+label { display: block; margin: 12px 0; font-size: 0.92rem; color: var(--muted); }
+input, textarea {
+  display: block; width: 100%; margin-top: 6px;
+  padding: 11px 12px; border-radius: 9px;
+  background: #0e0820; color: var(--ink);
+  border: 1px solid var(--line); font: inherit;
+}
+input:focus, textarea:focus { outline: 2px solid var(--violet); outline-offset: 1px; }
+
+.btn {
+  padding: 10px 18px; border-radius: 9px; cursor: pointer; font: inherit;
+  border: 1px solid var(--line); background: var(--card-2); color: var(--ink);
+}
+.btn.primary {
+  background: linear-gradient(135deg, var(--accent-2), var(--accent));
+  border-color: var(--accent); color: #fff; font-weight: 600;
+}
+.btn.primary:hover { filter: brightness(1.12); }
+.btn.ghost { background: transparent; }
+.btn.small { padding: 6px 12px; font-size: 0.88rem; }
+.row { display: flex; gap: 10px; margin-top: 10px; }
+
+.toolbar { display: flex; gap: 12px; margin-bottom: 18px; }
+.toolbar input { margin-top: 0; flex: 1; }
+
+.grid {
+  display: grid; gap: 16px; margin-top: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.note {
+  background: linear-gradient(180deg, var(--card-2), var(--card));
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 16px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.note h3 { margin: 0; font-size: 1.05rem; word-break: break-word; }
+.note p {
+  margin: 0; color: var(--muted); white-space: pre-wrap; word-break: break-word;
+  display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
+}
+.note .meta { font-size: 0.8rem; color: var(--muted); margin-top: auto; }
+.note .actions { display: flex; gap: 8px; }
+
+.foot { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 20px; }
+
+@media (max-width: 560px) {
+  .toolbar { flex-direction: column; }
+  .wrap { padding: 18px 14px 36px; }
+}

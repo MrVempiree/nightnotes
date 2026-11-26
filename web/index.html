@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>nightnotes — notes after dark</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="moon" aria-hidden="true"></span>
+      <span class="brand-name">nightnotes</span>
+    </div>
+    <div class="session">
+      <span id="whoami" class="whoami"></span>
+      <button id="logout-btn" class="btn ghost hidden" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="auth-view" class="card auth-card">
+      <h1>Notes after dark</h1>
+      <p class="muted">Your private notebook, kept on your own machine.</p>
+      <div class="tabs" role="tablist">
+        <button id="tab-login" class="tab active" type="button">Sign in</button>
+        <button id="tab-register" class="tab" type="button">Create account</button>
+      </div>
+      <form id="auth-form">
+        <label>
+          Username
+          <input id="auth-username" name="username" autocomplete="username" required>
+        </label>
+        <label>
+          Password
+          <input id="auth-password" name="password" type="password"
+                 autocomplete="current-password" required>
+        </label>
+        <p id="auth-error" class="error" role="alert"></p>
+        <button id="auth-submit" class="btn primary" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <section id="notes-view" class="hidden">
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search your notes…" aria-label="Search notes">
+        <button id="new-note-btn" class="btn primary" type="button">New note</button>
+      </div>
+
+      <form id="editor" class="card hidden">
+        <h2 id="editor-title">New note</h2>
+        <label>
+          Title
+          <input id="note-title" required maxlength="200">
+        </label>
+        <label>
+          Note
+          <textarea id="note-body" rows="7"></textarea>
+        </label>
+        <p id="editor-error" class="error" role="alert"></p>
+        <div class="row">
+          <button class="btn primary" type="submit">Save</button>
+          <button id="editor-cancel" class="btn ghost" type="button">Cancel</button>
+        </div>
+      </form>
+
+      <div id="notes-grid" class="grid"></div>
+      <p id="empty-state" class="muted center hidden">No notes yet. Write your first one.</p>
+    </section>
+  </main>
+
+  <footer class="foot">nightnotes · runs locally · your notes never leave this machine</footer>
+  <script src="app.js"></script>
+</body>
+</html>
