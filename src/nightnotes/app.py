@@ -11,9 +11,23 @@ from urllib.parse import parse_qs, urlparse
 
 from . import api
 from .db import Database
+from .ratelimit import LoginRateLimiter
 
 WEB_DIR = Path(__file__).resolve().parents[2] / "web"
 STATIC_FILES = {"index.html", "style.css", "app.js"}
+
+# One limiter per server process, shared by the login route.
+LOGIN_LIMITER = LoginRateLimiter()
+
+# Sent on every response (JSON and static files alike). The app serves only
+# its own first-party files, so a strict same-origin CSP is safe here.
+SECURITY_HEADERS = {
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+}
 
 
 def _note_id_from_path(path: str) -> int | None:
@@ -33,6 +47,8 @@ class NightnotesHandler(BaseHTTPRequestHandler):
     def _send_json(self, status: int, payload: dict) -> None:
         body = json.dumps(payload).encode("utf-8")
         self.send_response(status)
+        for name, value in SECURITY_HEADERS.items():
+            self.send_header(name, value)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -46,6 +62,8 @@ class NightnotesHandler(BaseHTTPRequestHandler):
         body = target.read_bytes()
         content_type = mimetypes.guess_type(name)[0] or "application/octet-stream"
         self.send_response(200)
+        for header_name, value in SECURITY_HEADERS.items():
+            self.send_header(header_name, value)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -91,7 +109,7 @@ class NightnotesHandler(BaseHTTPRequestHandler):
         if path == "/api/register":
             self._send_json(*api.register(self.db, self._read_json()))
         elif path == "/api/login":
-            self._send_json(*api.login(self.db, self._read_json()))
+            self._send_json(*api.login(self.db, self._read_json(), LOGIN_LIMITER))
         elif path == "/api/logout":
             self._send_json(*api.logout(self.db, self._token()))
         elif path == "/api/notes":

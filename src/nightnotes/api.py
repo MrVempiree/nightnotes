@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from . import auth
 from .db import Database
+from .ratelimit import LoginRateLimiter
 
 MAX_TITLE_LENGTH = 200
 MAX_BODY_LENGTH = 20_000
@@ -61,16 +62,33 @@ def register(db: Database, payload: dict) -> tuple[int, dict]:
     return 201, {"token": token, "username": username}
 
 
-def login(db: Database, payload: dict) -> tuple[int, dict]:
+def login(
+    db: Database,
+    payload: dict,
+    limiter: LoginRateLimiter | None = None,
+) -> tuple[int, dict]:
     username = payload.get("username", "")
     password = payload.get("password", "")
+    key = username if isinstance(username, str) and username else "__anonymous__"
+    if limiter is not None and limiter.is_locked(key):
+        return (
+            429,
+            {
+                "error": "Too many failed login attempts. "
+                f"Try again in {limiter.retry_after_seconds(key)} seconds."
+            },
+        )
     user = db.get_user_by_username(username) if isinstance(username, str) else None
     if user is None or not auth.verify_password(
         password if isinstance(password, str) else "",
         user["password_hash"],
         user["salt"],
     ):
+        if limiter is not None:
+            limiter.record_failure(key)
         return _error(401, "Invalid username or password.")
+    if limiter is not None:
+        limiter.record_success(key)
     token = auth.new_token()
     db.create_session(token, user["id"])
     return 200, {"token": token, "username": user["username"]}
