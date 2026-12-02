@@ -105,6 +105,13 @@ def me(db: Database, token: str | None) -> tuple[int, dict]:
     if user_id is None:
         return _error(401, "Not signed in.")
     user = db.get_user_by_id(user_id)
+    if user is None:
+        # The session outlived its user row (user deleted after login):
+        # subscripting None used to raise TypeError out of the handler.
+        # Drop the stale session and report the caller as signed out.
+        if token:
+            db.delete_session(token)
+        return _error(401, "Not signed in.")
     return 200, {"username": user["username"]}
 
 

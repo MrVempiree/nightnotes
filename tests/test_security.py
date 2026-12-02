@@ -193,6 +193,40 @@ class SecurityHeadersHttpTests(unittest.TestCase):
         self.assertEqual(status, 429)
         self.assertIn(b"Too many failed login attempts", body)
 
+    def test_non_numeric_content_length_gets_a_response_not_a_dropped_connection(self):
+        # Regression: _read_json called int() on Content-Length unguarded,
+        # so a non-numeric value raised ValueError out of the handler and
+        # the connection died with no response at all.
+        import http.client
+
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        body = json.dumps({"username": "x", "password": "y"}).encode()
+        conn.request(
+            "POST", "/api/register", body=body,
+            headers={"Content-Type": "application/json", "Content-Length": "not-a-number"},
+        )
+        resp = conn.getresponse()
+        self.assertEqual(resp.status, 400)  # empty {} body -> validation error
+        resp.read()
+        conn.close()
+
+    def test_oversized_content_length_is_rejected_without_blocking(self):
+        # A Content-Length far above the 1 MiB cap must be rejected at once:
+        # without the cap the handler would block reading bytes that never
+        # arrive. The client only sends a small body and waits.
+        import http.client
+
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        body = json.dumps({"username": "x", "password": "y"}).encode()
+        conn.request(
+            "POST", "/api/register", body=body,
+            headers={"Content-Type": "application/json", "Content-Length": "2000000"},
+        )
+        resp = conn.getresponse()
+        self.assertEqual(resp.status, 400)
+        resp.read()
+        conn.close()
+
 
 if __name__ == "__main__":
     unittest.main()

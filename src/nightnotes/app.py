@@ -16,6 +16,11 @@ from .ratelimit import LoginRateLimiter
 WEB_DIR = Path(__file__).resolve().parents[2] / "web"
 STATIC_FILES = {"index.html", "style.css", "app.js"}
 
+# Cap on JSON request bodies: notes cap at 20 KB of body text, so 1 MiB is
+# generous — it only stops a client from making the server read unbounded
+# bytes (or block waiting for a huge Content-Length that never arrives).
+MAX_JSON_BODY_BYTES = 1_000_000
+
 # One limiter per server process, shared by the login route.
 LOGIN_LIMITER = LoginRateLimiter()
 
@@ -70,8 +75,14 @@ class NightnotesHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _read_json(self) -> dict:
-        length = int(self.headers.get("Content-Length") or 0)
-        if length <= 0:
+        # A non-numeric Content-Length used to raise ValueError out of the
+        # handler (uncaught — the connection died with no response), and
+        # there was no cap on how much body the server would read.
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            return {}
+        if length <= 0 or length > MAX_JSON_BODY_BYTES:
             return {}
         raw = self.rfile.read(length)
         try:

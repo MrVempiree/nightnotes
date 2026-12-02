@@ -60,6 +60,20 @@ class ApiTests(unittest.TestCase):
         status, _ = api.me(self.db, token)
         self.assertEqual(status, 401)
 
+    def test_me_with_vanished_user_row_returns_401_not_a_crash(self):
+        # Regression: me() subscripted the user row without a None check,
+        # so a session whose user row had vanished raised TypeError.
+        token = self._register()
+        user_id = self.db.get_session_user_id(token)
+        self.assertIsNotNone(user_id)
+        self.db.conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
+        self.db.conn.commit()
+        status, payload = api.me(self.db, token)
+        self.assertEqual(status, 401)
+        self.assertIn("error", payload)
+        # The stale session is dropped, so the token stays invalid.
+        self.assertIsNone(self.db.get_session_user_id(token))
+
     def test_notes_require_auth(self):
         for call in (
             lambda: api.list_notes(self.db, None),
